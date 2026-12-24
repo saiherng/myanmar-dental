@@ -152,47 +152,72 @@ addEventListener('scroll',flat,{passive:true});flat();
 let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){return}
 R.setPixelRatio(Math.min(2,devicePixelRatio));R.localClippingEnabled=true;box.appendChild(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(35,1,.1,50);C.position.set(0,3.1,5.3);C.lookAt(0,.15,0);
-// molar crown: four cusps, cross-shaped fissures, narrow neck, hollow inside
-function molar(N,M,K,A=[1,1,1,1],F=1){const P=[],Col=[],I=[],G=(d,w)=>Math.exp(-(d*d)/(w*w)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-const foot=t=>{const c=Math.cos(t),s=Math.sin(t);return[Math.sign(c)*Math.pow(Math.abs(c),.78)*.96,Math.sign(s)*Math.pow(Math.abs(s),.78)*.9]};
-const fis=(x,z)=>Math.max(G(x-.05*Math.sin(z*6),.06)*G(z+.25,.75),G(z-.04-.12*x*x,.07)*G(x,.68));
-const wr=(x,z)=>G(z+.45,.4)*(G(Math.abs(x)-.22-.2*(z+.45),.05)+G(Math.abs(x)-.46-.04*Math.sin(z*7),.04)+G(Math.abs(x)-.7+.2*(z+.45),.05));
-const top=(x,z)=>.55+[[.45,-.4,.4],[-.45,-.4,.39],[.48,.47,.16],[-.48,.47,.17]].reduce((y,c,i)=>y+c[2]*A[i]*G(Math.hypot(x-c[0],z-c[1]),.43),0)+.13*A[2]*G(x,.2)*G(z-.3,.2)+.07*F*(G(x-.42,.14)+G(x+.42,.14))*G(z-.55,.18)-.06*F*G(Math.abs(x)-.22,.06)*G(z-.4,.3)-F*(.19*fis(x,z)+.085*wr(x,z)+.08*G(Math.hypot(x,z),.25));
-const bulge=(v,t)=>(.72+.36*Math.sin(Math.PI/2*Math.min(v/.72,1))-.2*Math.pow(Math.max(0,(v-.72)/.28),2))*(1-.05*v*(G(Math.sin((t-Math.PI/2)/2),.07)+G(Math.sin((t+Math.PI/2)/2),.09)));
-const neck=t=>-1.3+.08*Math.cos(2*t),ivory=[.9,.86,.76],warm=[.78,.73,.64],white=[.97,.95,.9],stain=[.6,.43,.2];
-const ring=fn=>{const s=P.length/3;for(let i=0;i<N;i++){const t=i/N*Math.PI*2,[p,c]=fn(t,foot(t));P.push(...p);Col.push(...c)}return s};
-const rows=[];
-for(let j=8;j>=0;j--){const v=j/8;rows.push(ring((t,[x,z])=>{const n=neck(t);return[[x*.6*(1-.2*v),n+v*1.05,z*.6*(1-.2*v)],warm]}))}
-for(let j=0;j<=M;j++){const v=j/M;rows.push(ring((t,[x,z])=>{const r=bulge(v,t),n=neck(t),y=n+v*(top(x*bulge(1,t),z*bulge(1,t))-n);return[[x*r,y,z*r],mix(warm,ivory,Math.min(1,v*1.5))]}))}
-for(let k=K-1;k>=1;k--){const u=k/K;rows.push(ring((t,[x,z])=>{const r=bulge(1,t)*u,a=x*r,b=z*r,y=top(a,b);return[[a,y,b],mix(mix(mix(ivory,white,Math.max(0,Math.min(1,(y-.75)*2.4))),[.76,.57,.3],.85*G(Math.hypot(a,(b-.08)*1.5),.5)),stain,Math.min(1,.85*Math.pow(fis(a,b),1.5)+.35*wr(a,b)))]}))}
-for(let r=0;r<rows.length-1;r++)for(let i=0;i<N;i++){const a=rows[r]+i,b=rows[r]+(i+1)%N,c=rows[r+1]+i,d=rows[r+1]+(i+1)%N;I.push(a,c,b,b,c,d)}
-for(const [row,y,flip] of [[rows[rows.length-1],top(0,0),0],[rows[0],.1,1]]){const c=P.length/3;P.push(0,y,0);Col.push(...(flip?warm:stain));for(let i=0;i<N;i++){const a=row+i,b=row+(i+1)%N;flip?I.push(c,b,a):I.push(a,c,b)}}
-const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Col,3));g.setIndex(I);g.computeVertexNormals();return g}
-const g=molar(144,28,30);
-const cut=new THREE.Plane(new THREE.Vector3(0,-1,0),-2),T=new THREE.Group();
-const solid=new THREE.Mesh(g,new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x777777,clippingPlanes:[cut],side:THREE.DoubleSide}));
-const wire=new THREE.Mesh(molar(40,7,6),new THREE.MeshBasicMaterial({color:0xd3bcff,wireframe:true,transparent:true,opacity:.35}));
-const ring=new THREE.Mesh(new THREE.TorusGeometry(1.5,.018,8,90),new THREE.MeshBasicMaterial({color:0xd3bcff}));ring.rotation.x=Math.PI/2;
-const base=new THREE.GridHelper(5,20,0x8a5fd0,0x4a2a85);base.position.y=-1.6;
-T.add(solid,wire,ring);S.add(T,base,new THREE.HemisphereLight(0xffffff,0x564380,.62));
-const l=new THREE.DirectionalLight(0xffffff,.5);l.position.set(-3,5,2.5);S.add(l);const back=new THREE.DirectionalLight(0xd3bcff,.25);back.position.set(4,1,-3);S.add(back);
-// design step: CAD view, a plain blank is sculpted into the crown
-const lime=new THREE.MeshBasicMaterial({color:0xffffff}),cad=new THREE.Group(),
-skin=new THREE.Mesh(molar(56,14,14,[0,0,0,0],0),new THREE.MeshPhongMaterial({color:0x8ff0c0,specular:0xffffff,shininess:60,transparent:true,opacity:.7,side:THREE.DoubleSide})),
-mesh=new THREE.Mesh(skin.geometry,new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.22}));
-const mp=skin.geometry.attributes.position,edge=[];for(let i=0;i<56;i++)edge.push(new THREE.Vector3().fromBufferAttribute(mp,9*56+i).multiply(new THREE.Vector3(1.03,1,1.03)));
-const margin=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge,true),160,.035,8,true),new THREE.MeshBasicMaterial({color:0xffffff}));
-const pins=[[.47,-.42,.68],[-.47,-.42,.66],[.5,.47,.25],[-.5,.47,.27]].map(c=>{const g=new THREE.Group(),dot=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),lime),stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.32,6),lime);dot.position.y=.34;stem.position.y=.16;g.add(dot,stem);g.position.set(c[0],.4,c[1]);g.userData.h=c[2];cad.add(g);return g});
-cad.add(skin,mesh,margin);T.add(cad);let last=-1;
-function design(q){if(Math.abs(q-last)<.004)return;last=q;const ease=v=>{v=cl(v);return v*v*(3-2*v)},A=[0,1,2,3].map(i=>ease((q-.2-i*.13)/.2)),F=ease((q-.7)/.2);
-margin.geometry.setDrawRange(0,Math.floor(160*cl(q/.22))*48);
-pins.forEach((g,i)=>{g.visible=q>.18+i*.13;g.position.y=.4+g.userData.h*A[i]});
-skin.geometry.dispose();skin.geometry=mesh.geometry=molar(56,14,14,A,F)}
-function size(){const w=box.clientWidth,H=box.clientHeight||360;R.setSize(w,H);C.aspect=w/H;C.position.z=w/H<1?7.5:6;C.updateProjectionMatrix();draw()}
-let sm=prog();function draw(){const p=sm;T.rotation.y=p*Math.PI*4;const q=cl((p-.25)/.25),designing=p>=.25&&p<.5;cad.visible=designing;if(designing)design(q);
-T.rotation.x=.12+Math.sin(p*Math.PI*2)*.14+.14*cl((p-.8)/.2)+(designing?.3*Math.sin(q*Math.PI):0);
-const build=cl((p-.5)/.28);cut.constant=build<1?build*2.9-1.35:4;wire.visible=ring.visible=p<.25||(p>=.5&&p<.8);
-ring.position.y=p<.25?Math.sin(p*40)*.9:Math.min(cut.constant,1.4);solid.material.shininess=p>.8?120:70;T.scale.setScalar(1+cl((p-.8)/.2)*.15);R.render(S,C)}
+// lower first molar: a barrel-shaped wall capped by five cusps whose ridges slope into a central groove
+const mix=(a,b,t)=>a+(b-a)*t,smax=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k*.25},bell=(v,w)=>Math.exp(-(v*v)/(w*w));
+// cusps: x, z, tip height (the two at the back of the list are the tongue side)
+const CU=[[-.5,.5,.6],[.2,.55,.58],[.72,.27,.47],[-.48,-.5,.72],[.42,-.5,.68]];
+const tooth=(cu,gr,ax,az,pw)=>({ax,az,pw,gr,cu:cu.map(c=>{const X=.06-c[0],Z=-c[1]*.94,l=Math.hypot(X,Z);return[...c,X/l,Z/l]})});
+let crease=0;
+function top(x,z){const q=1.09/AT.ax;let d=-9,e=-9;for(const c of AT.cu){const X=x-c[0],Z=z-c[1],a=X*c[3]+Z*c[4],b=X*c[4]-Z*c[3],A=a>0?a*.66:a*.42,B=b*(1.02-.25*bell(a,.3)),v=c[2]+.13-Math.sqrt(A*A+B*B+.017)-.03*bell(Math.abs(b)-.17-.12*a,.06)*cl(a/.3);if(v>d){e=d;d=v}else if(v>e)e=v}
+const m=.43-Math.hypot((x*q+.87)*1.15,Math.max(0,Math.abs(z)-.3)*.7),n=.38-Math.hypot((x*q-.93)*1.15,Math.max(0,Math.abs(z+.1)-.2)*.7);crease=bell(d-e,.07);d=smax(d,e,.055);d=smax(d,m,.09);return smax(d,n,.07)}
+// first molar (five cusps), second molar (squarer, four cusps, cross-shaped groove), third molar (small, round, uneven)
+const M1=tooth(CU,[[1.68,.15,.085],[.72,.13,.06],[-1.6,.16,.07]],1.09,.98,2.5),
+M2=tooth([[-.47,.48,.55],[.43,.49,.5],[-.46,-.47,.63],[.44,-.45,.55]],[[1.58,.17,.1],[-1.56,.15,.06]],1.02,.95,3.1),
+M3=tooth([[-.42,.38,.5],[.22,.47,.4],[-.24,-.47,.47],[.47,-.25,.36],[.6,.2,.3]],[[1.9,.2,.09],[.75,.17,.07],[-1.0,.2,.08]],.95,.92,2.15);let AT=M1;
+function field(x,y,z,f){const r=Math.pow(Math.pow(Math.abs(x)/AT.ax,AT.pw)+Math.pow(Math.abs(z)/AT.az,AT.pw),1/AT.pw),t=Math.atan2(z,x);let R=y<-.12?1-.24*Math.pow((-.12-y)/.82,2):1-.13*Math.pow((y+.12)/.8,2);const up=cl((y+.6)/.8);let g=0;for(const [a,w,k] of AT.gr)g+=k*bell(t-a,w);R*=1-g*up*up*(3-2*up)*f;
+const H=mix(.42-.16*r*r,top(x,z),f);return smax((r-R)*.93,(y-H)*.74,mix(.5,.2,f))}
+const O=-.25,hit=(t,p,f)=>{const s=Math.sin(p),X=s*Math.cos(t),Y=Math.cos(p),Z=s*Math.sin(t);let r=1.7;for(let i=0;i<46;i++){const d=field(X*r,O+Y*r,Z*r,f);r-=d*.7;if(Math.abs(d)<.0012||r<.05)break}return[X*r,O+Y*r,Z*r]};
+const edge=t=>-.93+.07*Math.cos(2*t);
+function crown(N,M,f,which=M1){AT=which;const P=[],Nn=[],Cc=[],I=[],PM=[];for(let i=0;i<N;i++){const t=i/N*Math.PI*2;let a=1.3,b=2.9;for(let k=0;k<11;k++){const m=(a+b)/2;hit(t,m,f)[1]>edge(t)?a=m:b=m}PM.push((a+b)/2)}
+const put=(p,n,c)=>{P.push(...p);Nn.push(...n);Cc.push(...c)};
+const surf=p=>{const h=.03,g=[field(p[0]+h,p[1],p[2],f)-field(p[0]-h,p[1],p[2],f),field(p[0],p[1]+h,p[2],f)-field(p[0],p[1]-h,p[2],f),field(p[0],p[1],p[2]+h,f)-field(p[0],p[1],p[2]-h,f)],l=Math.hypot(...g)||1;field(p[0],p[1],p[2],f);
+const w=crease*cl((.5-p[1])/.2)*cl((p[1]-.08)/.12)*cl(1.25-Math.hypot(p[0],p[2])*1.5)*f*.42,neck=cl((-.45-p[1])/.5)*.35;put(p,g.map(v=>v/l),[mix(mix(.95,.72,w),.86,neck),mix(mix(.9,.6,w),.77,neck),mix(mix(.79,.42,w),.6,neck)])};
+surf(hit(0,.0001,f));for(let j=1;j<=M;j++)for(let i=0;i<N;i++)surf(hit(i/N*Math.PI*2,PM[i]*j/M,f));
+const at=(j,i)=>1+(j-1)*N+(i%N);for(let i=0;i<N;i++){I.push(0,at(1,i+1),at(1,i));for(let j=1;j<M;j++){const a=at(j,i),b=at(j,i+1),c=at(j+1,i),d=at(j+1,i+1);I.push(a,b,c,b,d,c)}}
+// hollow underside
+const L=at(M,0);let prev=L;[[.9,0],[.84,.35],[.72,.85],[.3,.95]].forEach(([s,u])=>{const q=P.length/3;for(let i=0;i<N;i++){const o=(L+i)*3,x=P[o],y=P[o+1],z=P[o+2],n=Math.hypot(x,z);put([x*s,y+u,z*s],[-x/n*.8,-.6,-z/n*.8],[.8,.74,.62])}for(let i=0;i<N;i++){const a=prev+i,b=prev+(i+1)%N,c=q+i,d=q+(i+1)%N;I.push(a,b,c,b,d,c)}prev=q});
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setIndex(I);return g}
+const NN=innerWidth>800?168:112,MM=innerWidth>800?84:58,g=crown(NN,MM,1),g0=crown(NN,MM,0);
+const cut=new THREE.Plane(new THREE.Vector3(0,-1,0),4),T=new THREE.Group();
+const solid=new THREE.Mesh(g,new THREE.MeshPhongMaterial({vertexColors:true,shininess:55,specular:0x4a4640,clippingPlanes:[cut],side:THREE.DoubleSide}));
+const wire=new THREE.Mesh(crown(44,20,1),new THREE.MeshBasicMaterial({color:0xd3bcff,wireframe:true,transparent:true,opacity:.22}));
+// stone model with the prepared tooth the crown sits on
+const die=(()=>{const N=96,P=[],I=[],R=[[.001,.2],[.3,.2],[.5,.17],[.6,.08],[.64,-.1],[.7,-.55],[.74,-.8],[.8,-.88],[.93,-.92],[.97,-.98],[.93,-1.1],[.95,-1.2],[1.15,-1.27],[1.32,-1.36],[1.38,-1.5],[1.38,-1.62],[.001,-1.62]];
+R.forEach(([r,y],j)=>{for(let i=0;i<N;i++){const t=i/N*Math.PI*2,c=Math.cos(t),s=Math.sin(t),e=j>10?.72:.88,sc=j>=7&&j<=10?.07*Math.cos(2*t):0;P.push(Math.sign(c)*Math.pow(Math.abs(c),e)*r*.98,y+sc,Math.sign(s)*Math.pow(Math.abs(s),e)*r*.9)}});
+for(let j=0;j<R.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c=a+N,d=b+N;I.push(a,b,c,b,d,c)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g})();
+const stump=new THREE.Mesh(die,new THREE.MeshPhongMaterial({color:0xcdb184,shininess:12,specular:0x2a2118,side:THREE.DoubleSide}));
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,.016,8,100),new THREE.MeshBasicMaterial({color:0xa8efca}));ring.rotation.x=Math.PI/2;
+const base=new THREE.GridHelper(5,20,0x8a5fd0,0x4a2a85);base.position.y=-2.1;
+T.add(solid,wire,ring,stump);S.add(T,base,new THREE.HemisphereLight(0xffffff,0x6d5a78,.5));
+[[0xfff6e6,.43,-3,4.5,3],[0xffffff,.16,3.5,2,2.5],[0xd8c6f6,.3,2,2,-4]].forEach(([c,i,x,y,z])=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);S.add(l)});
+// scan step: three molars in the gum; a light sheet passes over and leaves the digital model behind it
+const row=new THREE.Group(),pReal=new THREE.Plane(),pScan=new THREE.Plane(),ph=(o,pl)=>new THREE.MeshPhongMaterial({side:THREE.DoubleSide,clippingPlanes:[pl],transparent:true,...o});
+const gum=(()=>{const A=120,B=28,P=[],I=[];for(let i=0;i<=A;i++){const x=-3.35+6.7*i/A,e=Math.pow(Math.max(0,1-Math.pow(Math.abs(x)/3.35,8)),.5),up=.3*(bell(x+1,.2)+bell(x-.97,.2)+.5*bell(Math.abs(x)-3.1,.3)),y=-.7+up;for(let j=0;j<=B;j++){const t=j/B*Math.PI,c=Math.cos(t),n=Math.sin(t);P.push(x,-1.75+(y+1.75)*Math.pow(n,.5)*(.25+.75*e),Math.sign(c)*Math.pow(Math.abs(c),.8)*(1.22-.1*up)*(.3+.7*e))}}
+for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*(B+1)+j,b=a+B+1;I.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g})();
+const mReal=ph({vertexColors:true,color:0xfffcf4,shininess:70,specular:0x4a4844},pReal),mGum=ph({color:0xd9868f,shininess:35,specular:0x3a2428},pReal),mScan=ph({color:0x9fdcc0,shininess:45,specular:0x335548},pScan),mGumS=ph({color:0x9a86d6,shininess:20,specular:0x2a2440},pScan),mNet=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.2,clippingPlanes:[pScan]});
+const reals=[0xfffcf4,0xfff6e4,0xf6ecd8].map(c=>{const m=mReal.clone();m.color.setHex(c);m.clippingPlanes=[pReal];return m});
+// x, height, scale, turn, lean sideways, lean forward
+[[M1,-2.06,.02,1,.05,.02,0],[M2,-.01,-.03,.97,-.09,-.03,.03],[M3,1.86,-.1,.93,.34,-.1,-.05]].forEach(([k,x,y,z,a,b,c],i)=>{const q=k===M1?g:crown(NN*.7|0,MM*.7|0,1,k),w=k===M1?wire.geometry:crown(40+i*2,20,1,k);[[q,reals[i]],[q,mScan],[w,mNet]].forEach(([G,m],n)=>{const o=new THREE.Mesh(G,m);o.position.set(x,y,0);o.rotation.set(c,a,b);o.scale.setScalar(z*(n===2?1.004:1));row.add(o)})});
+row.add(new THREE.Mesh(gum,mGum),new THREE.Mesh(gum,mGumS));
+const sheet=new THREE.Mesh(new THREE.PlaneGeometry(3,2.9),new THREE.MeshBasicMaterial({color:0xa8efca,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})),frame=new THREE.LineSegments(new THREE.EdgesGeometry(sheet.geometry),new THREE.LineBasicMaterial({color:0xa8efca,transparent:true}));
+[sheet,frame].forEach(o=>{o.rotation.y=Math.PI/2;o.position.y=-.35;row.add(o)});S.add(row);
+function scanning(q){row.rotation.set(.12,mix(-.5,.5,ez(q)),0);row.scale.setScalar(.57*(1+.08*ez((q-.86)/.14)));row.position.y=.05;row.updateMatrixWorld();const x=mix(-3.6,3.6,ez((q-.08)/.7)),n=new THREE.Vector3(1,0,0),o=new THREE.Vector3(x,0,0).applyMatrix4(row.matrixWorld);n.transformDirection(row.matrixWorld);pReal.setFromNormalAndCoplanarPoint(n,o);pScan.setFromNormalAndCoplanarPoint(n.clone().negate(),o);
+const f=1-ez((q-.9)/.1),on=x>-3.55&&x<3.55;[...reals,mGum,mScan,mGumS].forEach(m=>m.opacity=f);mNet.opacity=.2*f;sheet.visible=frame.visible=on;sheet.position.x=frame.position.x=x}
+// design step: a smooth blank is shaped cusp by cusp; the coloured handles ride on the surface
+const live=g0.clone(),ap=live.attributes.position,an=live.attributes.normal,ac=live.attributes.color,A0=g0.attributes,A1=g.attributes,cad=new THREE.Group();
+const skin=new THREE.Mesh(live,new THREE.MeshPhongMaterial({vertexColors:true,shininess:55,specular:0x4a4640,side:THREE.DoubleSide}));cad.add(skin);
+const near=(x,z)=>{let b=0,m=9;for(let i=0;i<=NN*(MM*.8|0);i++){const y=A1.position.getY(i);if(y<-.2)continue;const d=Math.hypot(A1.position.getX(i)-x,A1.position.getZ(i)-z);if(d<m){m=d;b=i}}return b};
+const pins=[[-.52,-.62,0xff7a1f],[.45,-.62,0xff7a1f],[-.4,-.36,0xe55fd6],[.38,-.36,0xe55fd6],[-.12,-.02,0x25d3dc],[.2,-.04,0x25d3dc],[.46,-.02,0x25d3dc],[-.36,.3,0x8b2be0],[.22,.33,0x8b2be0],[.6,.14,0x8b2be0],[-.5,.6,0x6a6cf0],[.28,.66,0x6a6cf0],[.86,.3,0x6a6cf0],[-.92,.05,0x7cc4ff]].map(([x,z,c],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.055,18,14),new THREE.MeshPhongMaterial({color:c,shininess:80,specular:0x888888}));m.userData={v:near(x,z),d:i/14};cad.add(m);return m});
+T.add(cad);const W=new Float32Array(ap.count);for(let i=0;i<ap.count;i++){const x=A1.position.getX(i),z=A1.position.getZ(i);let s=0,w=0;CU.forEach((c,j)=>{const k=Math.exp(-((x-c[0])**2+(z-c[1])**2)/.12)+1e-6;s+=k*[1,2,3,0,4][j];w+=k});W[i]=s/w/4}
+let last=-1;const ez=v=>{v=cl(v);return v*v*(3-2*v)};
+function design(q){if(Math.abs(q-last)<.004)return;last=q;for(let i=0;i<ap.count;i++){const t=ez((q-.12-W[i]*.42)/.3),o=i*3;for(let k=0;k<3;k++){ap.array[o+k]=mix(A0.position.array[o+k],A1.position.array[o+k],t);an.array[o+k]=mix(A0.normal.array[o+k],A1.normal.array[o+k],t);ac.array[o+k]=mix(A0.color.array[o+k],A1.color.array[o+k],t)}}
+ap.needsUpdate=an.needsUpdate=ac.needsUpdate=true;pins.forEach(m=>{const v=m.userData.v;m.position.set(ap.getX(v),ap.getY(v)+.015,ap.getZ(v));m.scale.setScalar(Math.max(.001,ez((q-m.userData.d*.35)/.08)*(1-ez((q-.93)/.07))))})}
+function size(){const w=box.clientWidth,H=box.clientHeight||360;R.setSize(w,H);C.aspect=w/H;C.position.z=w/H<1?7.3:5.6;C.position.y=w/H<1?4.4:3.6;C.lookAt(0,-.22,0);C.updateProjectionMatrix();draw()}
+let sm=prog();function draw(){const p=sm;T.rotation.y=-.35+Math.sin(p*Math.PI*2)*.25+p*Math.PI*2;const scan=p<.25,des=p>=.25&&p<.5,mill=p>=.5&&p<.78;cad.visible=des;if(des)design((p-.25)/.25);
+T.rotation.x=.1+(des?.38*Math.sin((p-.25)/.25*Math.PI):0)+.26*ez((p-.86)/.14);solid.visible=!scan&&!des;
+const b=ez((p-.5)/.27);cut.constant=mill?mix(-1.05,1.15,b):4;wire.visible=mill;ring.visible=mill;row.visible=scan;if(scan)scanning(p/.25);
+ring.position.y=cut.constant;stump.visible=des||p>=.79;stump.material.transparent=p>=.79&&p<.84;stump.material.opacity=p>=.79?ez((p-.79)/.04):1;solid.position.y=.75*ez((p-.77)/.035)*(1-ez((p-.83)/.08));
+solid.material.shininess=p>.78?130:40;solid.material.specular.setHex(p>.78?0x8d8880:0x2c2a26);T.scale.setScalar(des?mix(.72,1.02,ez((p-.25)/.035)):1.02);R.render(S,C)}
 addEventListener('resize',size);size();
 let was=performance.now();(function loop(){requestAnimationFrame(loop);const r=lab.getBoundingClientRect();if(still||r.bottom<0||r.top>innerHeight)return;const now=performance.now(),dt=Math.min(100,now-was);was=now;T0=(T0+dt/20000)%1.15;sm=prog();flat();draw()})()})();
 </script>
