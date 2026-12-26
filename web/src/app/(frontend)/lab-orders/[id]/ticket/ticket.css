@@ -1,0 +1,187 @@
+.ticket-page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  font: 17px/1.5 Figtree, system-ui, sans-serif;
+  color: #2a1650;
+  background: #fff;
+}
+.ticket-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.ticket-actions a {
+  color: #7a2fb5;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ticket-actions button {
+  background: #2a1650;
+  color: #fff;
+  border: 0;
+  border-radius: 99px;
+  padding: 10px 22px;
+  font: 600 1rem Figtree, system-ui, sans-serif;
+  cursor: pointer;
+}
+.ticket-head h1 {
+  font-size: 1.8rem;
+  margin: 0 0 4px;
+}
+.ticket-head p {
+  color: #5f5175;
+  margin: 0 0 24px;
+}
+.ticket-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 32px;
+  border-top: 2px solid #2a1650;
+  border-bottom: 2px solid #2a1650;
+  padding: 16px 0;
+  margin-bottom: 32px;
+}
+.ticket-meta div {
+  padding: 4px 0;
+}
+.ticket-meta dt {
+  font-size: 0.85rem;
+  color: #5f5175;
+}
+.ticket-meta dd {
+  margin: 0;
+  font-weight: 600;
+}
+.ticket-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px;
+  align-items: start;
+  border-top: 1px solid #9b80c455;
+  padding: 24px 0;
+}
+.ticket-item h2 {
+  font-size: 1.1rem;
+  margin: 0 0 10px;
+}
+.ticket-item dl {
+  margin: 0;
+}
+.ticket-item dl div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 6px 0;
+}
+.ticket-item dt {
+  color: #5f5175;
+}
+.ticket-item dd {
+  margin: 0;
+  font-weight: 600;
+}
+.ticket-chart {
+  width: 100%;
+  background: #2a1650;
+  border-radius: 16px;
+  padding: 12px;
+}
+.ticket-chart svg {
+  width: 100%;
+  height: auto;
+}
+.ticket-chart svg text {
+  font: 600 3.5px Figtree, system-ui, sans-serif;
+  fill: #c9b8e6;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.ticket-chart svg .big {
+  font: 600 5px Figtree, system-ui, sans-serif;
+  fill: #fff;
+}
+.ticket-chart svg .side {
+  fill: #b39ddb;
+}
+.ticket-chart svg .th .body {
+  fill: #3a2268;
+}
+.ticket-chart svg .th .wall {
+  fill: none;
+  stroke: #9d7fe0;
+  stroke-width: 0.16;
+  opacity: 0.55;
+}
+.ticket-chart svg .th .mesh {
+  fill: none;
+  stroke: #cdb8f7;
+  stroke-width: 0.2;
+  stroke-linejoin: round;
+}
+.ticket-chart svg .th .rim {
+  fill: none;
+  stroke: #e6dcf7;
+  stroke-width: 0.36;
+}
+.ticket-chart svg .th .hit {
+  fill: transparent;
+}
+.ticket-chart svg .th[aria-checked='true'] .body {
+  fill: #a8efca;
+}
+.ticket-chart svg .th[aria-checked='true'] .wall {
+  stroke: #1f7a55;
+}
+.ticket-chart svg .th[aria-checked='true'] .mesh {
+  stroke: #1f6f4e;
+}
+.ticket-chart svg .th[aria-checked='true'] .rim {
+  stroke: #fff;
+}
+.ticket-chart svg .th[aria-checked='true'] text {
+  fill: #a8efca !important;
+  font-weight: 600;
+}
+.ticket-chart svg .th.pontic .body {
+  fill: #5f9e86;
+}
+.ticket-chart svg .th.pontic .rim {
+  stroke-dasharray: 1.1 0.8;
+}
+.ticket-notes {
+  margin-top: 32px;
+  padding: 16px 20px;
+  background: #f5effd;
+  border-radius: 16px;
+}
+.ticket-notes h3 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+.ticket-notes p {
+  margin: 0 0 12px;
+  white-space: pre-line;
+}
+.ticket-notes p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .ticket-meta {
+    grid-template-columns: 1fr;
+  }
+  .ticket-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .ticket-actions {
+    display: none;
+  }
+  .ticket-page {
+    padding: 0;
+  }
+}
