@@ -17,18 +17,26 @@ function telHref(displayNumber: string) {
 
 // The "contact us" form is its own light content section (kept separate from
 // the footer below), so it reads as something to use, not footer boilerplate.
-export default function Footer({ footer }: { footer: FooterDoc }) {
+export default function Footer({
+  footer,
+  hideContactForm,
+}: {
+  footer: FooterDoc
+  hideContactForm?: boolean
+}) {
   return (
     <>
-      <section id="contact" className="contact pad">
-        <div className="contact-top">
-          <h2>{footer.contactForm?.heading}</h2>
-          {footer.contactForm?.intro && <p>{footer.contactForm.intro}</p>}
-        </div>
-        <div className="contact-card">
-          <ContactForm buttonLabel={footer.contactForm?.buttonLabel} />
-        </div>
-      </section>
+      {!hideContactForm && (
+        <section id="contact" className="contact pad">
+          <div className="contact-top">
+            <h2>{footer.contactForm?.heading}</h2>
+            {footer.contactForm?.intro && <p>{footer.contactForm.intro}</p>}
+          </div>
+          <div className="contact-card">
+            <ContactForm buttonLabel={footer.contactForm?.buttonLabel} />
+          </div>
+        </section>
+      )}
 
       <footer className="ft">
         <div className="ft-cta">

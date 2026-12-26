@@ -106,10 +106,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    notifications: Notification;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1303,6 +1305,37 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * Where form submissions on the site get emailed to.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: number;
+  /**
+   * Everyone who receives an email when a new lab order is submitted.
+   */
+  labOrderNotifyEmails?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Everyone who receives an email when the "Contact us" form is submitted. Leave empty to use the lab order notification addresses above.
+   */
+  contactNotifyEmails?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  labOrderNotifyEmail?: string | null;
+  contactNotifyEmail?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -1378,6 +1411,29 @@ export interface FooterSelect<T extends boolean = true> {
             };
       };
   copyright?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  labOrderNotifyEmails?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  contactNotifyEmails?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  labOrderNotifyEmail?: T;
+  contactNotifyEmail?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

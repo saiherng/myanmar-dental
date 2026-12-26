@@ -9,6 +9,11 @@ export const Pages: CollectionConfig = {
     description:
       'Each page\'s layout: add, remove and reorder its sections. The homepage uses slug "home" (served at /); every other page is served at /<slug>.',
     group: 'Pages',
+    preview: (doc) => {
+      const siteUrl = process.env.SITE_URL || 'http://localhost:3000'
+      const slug = doc.slug === 'home' ? '' : doc.slug
+      return `${siteUrl}/${slug}`
+    },
   },
   access: {
     read: () => true,

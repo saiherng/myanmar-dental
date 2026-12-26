@@ -25,7 +25,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
     <>
       <Header header={data.header} />
       <BlockRenderer layout={page.layout} data={data} />
-      <Footer footer={data.footer} />
+      <Footer footer={data.footer} hideContactForm={slug === 'trading'} />
       <ScrollMotionEngine />
     </>
   )

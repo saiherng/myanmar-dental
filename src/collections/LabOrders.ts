@@ -227,9 +227,11 @@ export const LabOrders: CollectionConfig = {
 
         const siteUrl = process.env.SITE_URL || 'http://localhost:3000'
         try {
+          const notifications = await req.payload.findGlobal({ slug: 'notifications' })
+          const to = notifications.labOrderNotifyEmails?.map((e) => e.email)
           const html = await buildOrderEmailHtml(doc, siteUrl)
           await req.payload.sendEmail({
-            to: process.env.LAB_ORDER_NOTIFY_EMAIL || undefined,
+            to: to && to.length > 0 ? to : undefined,
             subject: `New lab order: ${doc.patient} (${doc.clinic})`,
             html,
             text: [

@@ -21,6 +21,7 @@
     "@payloadcms/email-resend": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/storage-vercel-blob": "^3.97.0",
     "@payloadcms/ui": "3.97.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
@@ -29,7 +30,7 @@
     "payload": "3.97.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.4"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "22.19.9",

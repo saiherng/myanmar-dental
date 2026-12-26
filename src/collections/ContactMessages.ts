@@ -42,6 +42,10 @@ export const ContactMessages: CollectionConfig = {
 
         const siteUrl = process.env.SITE_URL || 'http://localhost:3000'
         try {
+          const notifications = await req.payload.findGlobal({ slug: 'notifications' })
+          const contactEmails = notifications.contactNotifyEmails?.map((e) => e.email) ?? []
+          const labOrderEmails = notifications.labOrderNotifyEmails?.map((e) => e.email) ?? []
+          const to = contactEmails.length > 0 ? contactEmails : labOrderEmails
           const html = `
             <div style="font-family:Arial,sans-serif;color:#2a1650;max-width:640px;margin:0 auto">
               <h1 style="font-size:20px;margin:0 0 20px">New contact message</h1>
@@ -58,7 +62,7 @@ export const ContactMessages: CollectionConfig = {
             </div>
           `
           await req.payload.sendEmail({
-            to: process.env.CONTACT_NOTIFY_EMAIL || process.env.LAB_ORDER_NOTIFY_EMAIL || undefined,
+            to: to.length > 0 ? to : undefined,
             subject: `New contact message from ${doc.name}`,
             html,
             text: [

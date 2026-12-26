@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -18,6 +19,7 @@ import { LabOrders } from './collections/LabOrders'
 import { ContactMessages } from './collections/ContactMessages'
 import { Header } from './globals/Header'
 import { Footer } from './globals/Footer'
+import { Notifications } from './globals/Notifications'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -41,7 +43,7 @@ export default buildConfig({
     LabOrders,
     ContactMessages,
   ],
-  globals: [Header, Footer],
+  globals: [Header, Footer, Notifications],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -58,5 +60,10 @@ export default buildConfig({
     defaultFromName: process.env.RESEND_FROM_NAME || 'Shwe Denti Lab',
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    vercelBlobStorage({
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
+  ],
 })
