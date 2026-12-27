@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { buildOrderEmailHtml } from '../lib/emailTicket'
+import { phoneText, requiredText } from '../lib/validators'
 
 export const LabOrders: CollectionConfig = {
   slug: 'lab-orders',
@@ -134,17 +135,20 @@ export const LabOrders: CollectionConfig = {
               name: 'category',
               type: 'text',
               required: true,
+              maxLength: 200,
             },
             {
               name: 'option',
               type: 'text',
               required: true,
+              maxLength: 200,
             },
           ],
         },
         {
           name: 'shade',
           type: 'text',
+          maxLength: 50,
         },
       ],
     },
@@ -155,11 +159,15 @@ export const LabOrders: CollectionConfig = {
           name: 'dentist',
           type: 'text',
           required: true,
+          maxLength: 200,
+          validate: requiredText,
         },
         {
           name: 'patient',
           type: 'text',
           required: true,
+          maxLength: 200,
+          validate: requiredText,
         },
       ],
     },
@@ -170,6 +178,8 @@ export const LabOrders: CollectionConfig = {
           name: 'phone',
           type: 'text',
           required: true,
+          maxLength: 30,
+          validate: phoneText,
         },
         {
           name: 'email',
@@ -184,10 +194,13 @@ export const LabOrders: CollectionConfig = {
           name: 'clinic',
           type: 'text',
           required: true,
+          maxLength: 200,
+          validate: requiredText,
         },
         {
           name: 'address',
           type: 'text',
+          maxLength: 300,
         },
       ],
     },
@@ -195,10 +208,12 @@ export const LabOrders: CollectionConfig = {
       name: 'notes',
       type: 'textarea',
       label: 'Instructions',
+      maxLength: 5000,
     },
     {
       name: 'orthodonticNotes',
       type: 'textarea',
+      maxLength: 5000,
     },
     {
       type: 'row',

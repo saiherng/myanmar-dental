@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { phoneText, requiredText, requiredTextarea } from '../lib/validators'
 
 function escapeHtml(value: string) {
   return value
@@ -30,10 +31,10 @@ export const ContactMessages: CollectionConfig = {
     delete: ({ req }) => Boolean(req.user),
   },
   fields: [
-    { name: 'name', type: 'text', required: true },
+    { name: 'name', type: 'text', required: true, maxLength: 200, validate: requiredText },
     { name: 'email', type: 'email', required: true },
-    { name: 'phone', type: 'text' },
-    { name: 'message', type: 'textarea', required: true },
+    { name: 'phone', type: 'text', maxLength: 30, validate: phoneText },
+    { name: 'message', type: 'textarea', required: true, maxLength: 5000, validate: requiredTextarea },
   ],
   hooks: {
     afterChange: [
