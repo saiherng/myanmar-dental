@@ -42,11 +42,11 @@ export const Header: GlobalConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'ctaLabel', type: 'text', defaultValue: 'Book now' },
+        { name: 'ctaLabel', type: 'text', defaultValue: 'Contact Us' },
         {
           name: 'ctaHref',
           type: 'text',
-          defaultValue: 'https://myanmar-dental.com/appointment.html',
+          defaultValue: '/#contact',
         },
       ],
     },

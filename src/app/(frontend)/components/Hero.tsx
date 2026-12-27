@@ -16,7 +16,7 @@ export default function Hero({ hero }: { hero: HeroBlockData }) {
         <div className="say">
           <h1 dangerouslySetInnerHTML={{ __html: hero.heading }} />
           <p>{hero.body}</p>
-          <a className="btn dark" href={hero.appointmentHref || undefined} target="_blank" rel="noopener">
+          <a className="btn dark" href={hero.appointmentHref || undefined}>
             {hero.appointmentLabel}
           </a>
           <a className="btn line" href={hero.primaryCtaHref || '/lab-order'}>

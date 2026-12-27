@@ -26,11 +26,11 @@ export const HeroBlock: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'appointmentLabel', type: 'text', defaultValue: 'Book an appointment' },
+        { name: 'appointmentLabel', type: 'text', defaultValue: 'View Product Catalog' },
         {
           name: 'appointmentHref',
           type: 'text',
-          defaultValue: 'https://myanmar-dental.com/appointment.html',
+          defaultValue: '/trading',
         },
       ],
     },

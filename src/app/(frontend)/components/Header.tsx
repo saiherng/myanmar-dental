@@ -55,7 +55,7 @@ export default function Header({ header }: { header: HeaderDoc }) {
           </a>
         )}
       </div>
-      <a className="cta" href={header.ctaHref || undefined} target="_blank" rel="noopener">
+      <a className="cta" href={header.ctaHref || undefined}>
         {header.ctaLabel}
       </a>
       <button
